@@ -1,6 +1,6 @@
 # Hands-on lab exercises
 
-[Student Management System](Student-Management-System/) · [Setup and demo](Student-Management-System/README.md) · [Individual capstone](../Capstone-Project/)
+[Student Management System](Student-Management-System/) · [Setup and demo](Student-Management-System/README.md) · [Individual capstone](../Capstone_Project/)
 
 ## Daily exercises
 

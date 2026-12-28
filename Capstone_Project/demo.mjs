@@ -4,9 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createServer } from "node:net";
 for (const file of [
-  "backend/kitchen/target/tibista.jar",
-  "frontend/dist/index.html",
-  "frontend/node_modules/vite/bin/vite.js",
+  "Backend/kitchen/target/tibista.jar",
+  "Frontend/dist/index.html",
+  "Frontend/node_modules/vite/bin/vite.js",
 ]) {
   if (!existsSync(file))
     throw Error(
@@ -35,7 +35,7 @@ for (const port of [apiPort, webPort]) {
   });
 }
 const bundled =
-  "../Hands-On-Lab-Exercises/Student-Management-System/jdk21.0.13_1/bin/java.exe";
+  "../Lab_Practice_Exercises/Student-Management-System/jdk21.0.13_1/bin/java.exe";
 const localPassword = existsSync(".tools/demo-password.txt")
   ? readFileSync(".tools/demo-password.txt", "utf8").trim()
   : "";
@@ -47,7 +47,7 @@ const backend = spawn(
   existsSync(bundled) ? resolve(bundled) : "java",
   [
     "-jar",
-    "backend/kitchen/target/tibista.jar",
+    "Backend/kitchen/target/tibista.jar",
     "--spring.profiles.active=demo",
   ],
   {
@@ -86,16 +86,16 @@ for (let i = 0; i < 60; i++) {
 web = spawn(
   process.execPath,
   ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", String(webPort)],
-  { cwd: "frontend", env: { ...process.env, API_URL: api }, stdio: "inherit" },
+  { cwd: "Frontend", env: { ...process.env, API_URL: api }, stdio: "inherit" },
 );
 web.on("exit", () => process.exit(1));
 await wait("http://127.0.0.1:" + webPort);
 if (process.argv.includes("--test")) {
-  await (await import("./frontend/check.mjs")).check(password);
+  await (await import("./Frontend/check.mjs")).check(password);
 }
 if (process.argv.includes("--replay")) {
   process.env.SAMPLE_PASSWORD = password;
-  await import("./frontend/replay.mjs");
+  await import("./Frontend/replay.mjs");
 }
 if (process.argv.includes("--test")) {
   process.exit(0);
