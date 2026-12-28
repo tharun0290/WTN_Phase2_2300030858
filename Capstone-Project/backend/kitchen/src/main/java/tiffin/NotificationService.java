@@ -84,6 +84,7 @@ class Consumer {
 class NotificationService {
 
   final Alerts alerts;
+  final org.springframework.context.ApplicationEventPublisher publisher;
 
   @TransactionalEventListener
   @Transactional(
@@ -98,6 +99,9 @@ class NotificationService {
       " · " +
       e.stage().replace('_', ' ').toLowerCase(Locale.ROOT);
     alerts.save(alert);
+    if ("DELIVERED".equals(e.stage())) {
+      publisher.publishEvent(new DeliveryNotice(e.customer(), e.orderId()));
+    }
   }
 
   @GetMapping("/api/notifications")

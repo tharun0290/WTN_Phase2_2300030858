@@ -21,6 +21,14 @@ npm run build --prefix frontend
 node demo.mjs
 ```
 
+## Delivery email
+
+When the rider marks an order delivered, Tibista sends a plain-text confirmation to the customer’s registered email after the notification transaction commits. The email contains the order number and excludes addresses and payment details. Sample accounts ending in `.test` are skipped.
+
+Set `RESEND_API_KEY` (sending access only) and `MAIL_FROM` (an address on a verified Resend domain) in the Render backend environment or the local launcher environment. Compose passes them to the notification service. Keep credentials out of Git. Without both settings, in-app alerts continue and email is disabled.
+
+Test with a customer account using your own inbox. Complete an order as the assigned rider and check the inbox and Resend dashboard. Sending is asynchronous and best effort. Failures are logged without recipient details and do not reverse delivery. There is no durable retry queue.
+
 ## Vite development
 
 From the frontend folder, `npm run dev` serves the UI at http://localhost:5181 and proxies /api to the demo backend on 127.0.0.1:8186. Start the backend first. The combined launcher already serves both parts, so it needs no second Vite process. For a running Docker gateway use `npm run dev -- --mode gateway`. An explicit API_URL environment variable overrides either selection.
