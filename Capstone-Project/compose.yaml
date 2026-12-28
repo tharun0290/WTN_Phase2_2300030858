@@ -112,6 +112,8 @@ services:
       <<: *env
       SPRING_PROFILES_ACTIVE: notification
       SERVICE_NAME: notification-service
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_FROM: ${BREVO_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
 volumes:

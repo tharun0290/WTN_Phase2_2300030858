@@ -27,7 +27,7 @@ class DeliveryEmailTest {
     var accounts = mock(Accounts.class);
     var http = mock(HttpClient.class);
     var json = spy(new ObjectMapper());
-    var mail = new DeliveryEmail(accounts, orders, json, "dummy", "sender@example.org", http);
+    var mail = new DeliveryEmail(accounts, orders, json, "dummy", "sender@example.org", "", "", http);
     var p = new Purchase();
     p.id = 7L;
     p.customerId = 5;
@@ -41,7 +41,8 @@ class DeliveryEmailTest {
     mail.send(notice);
     customer.email = "customer@example.org";
     mail.send(new DeliveryNotice(6, 7));
-    new DeliveryEmail(accounts, orders, json, "", "", http).send(notice);
+    new DeliveryEmail(accounts, orders, json, "", "", "", "", http).send(notice);
+    new DeliveryEmail(accounts, orders, json, "old", "old@example.org", "new", "", http).send(notice);
     verifyNoInteractions(http);
     when(http.send(any(), any())).thenThrow(new IOException());
     assertDoesNotThrow(() -> mail.send(notice));
@@ -50,5 +51,33 @@ class DeliveryEmailTest {
     verify(http).send(argThat(req -> req.headers().firstValue("Idempotency-Key")
         .orElseThrow().equals("tibista-delivered-7-123")), any());
     assertEquals("DELIVERED", p.stage);
+  }
+
+  @Test
+  void brevoUsesCustomerAddressAndOnlyBrevoCredentials() throws Exception {
+    var orders = mock(Orders.class);
+    var accounts = mock(Accounts.class);
+    var http = mock(HttpClient.class);
+    var json = spy(new ObjectMapper());
+    var order = new Purchase();
+    order.id = 7L;
+    order.customerId = 5;
+    order.stage = "DELIVERED";
+    var customer = new Account();
+    customer.email = "another@example.org";
+    when(orders.findById(7L)).thenReturn(Optional.of(order));
+    when(accounts.findById(5L)).thenReturn(Optional.of(customer));
+    var response = mock(HttpResponse.class);
+    when(response.statusCode()).thenReturn(201);
+    doReturn(response).when(http).send(any(), any());
+    new DeliveryEmail(accounts, orders, json, "old", "old@example.org",
+        "new", "sender@example.org", http).send(new DeliveryNotice(5, 7));
+    verify(http).send(argThat(req -> req.uri().toString().equals("https://api.brevo.com/v3/smtp/email")
+        && req.headers().firstValue("api-key").orElseThrow().equals("new")
+        && req.headers().firstValue("Authorization").isEmpty()), any());
+    verifyNoMoreInteractions(http);
+    verify(json).writeValueAsString(argThat(data -> data instanceof java.util.Map<?, ?> m
+        && m.get("to").equals(java.util.List.of(java.util.Map.of("email", customer.email)))
+        && m.get("textContent").toString().contains("#7")));
   }
 }

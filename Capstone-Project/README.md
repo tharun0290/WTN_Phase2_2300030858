@@ -25,9 +25,11 @@ node demo.mjs
 
 When the rider marks an order delivered, Tibista sends a plain-text confirmation to the customer’s registered email after the notification transaction commits. The email contains the order number and excludes addresses and payment details. Sample accounts ending in `.test` are skipped.
 
-Set `RESEND_API_KEY` (sending access only) and `MAIL_FROM` (an address on a verified Resend domain) in the Render backend environment or the local launcher environment. Compose passes them to the notification service. Keep credentials out of Git. Without both settings, in-app alerts continue and email is disabled.
+Verify the sender in Brevo and enable transactional email. Set `BREVO_API_KEY` (API key, not an SMTP password) and `BREVO_FROM` (the verified email address alone) in Render or the local launcher environment. Compose passes these settings to the notification service. Keep credentials out of Git.
 
-Test with a customer account using your own inbox. Complete an order as the assigned rider and check the inbox and Resend dashboard. Sending is asynchronous and best effort. Failures are logged without recipient details and do not reverse delivery. There is no durable retry queue.
+When both Brevo settings are empty, the previous Resend configuration (`RESEND_API_KEY` and `MAIL_FROM`) is used if available. A partial Brevo configuration disables sending. A failed send never triggers another provider.
+
+Test with a customer account using your own inbox. Complete an order as the assigned rider and check the inbox and provider dashboard. Sending is asynchronous and best effort. Failures are logged without recipient details and do not reverse delivery. There is no durable retry queue.
 
 ## Vite development
 
